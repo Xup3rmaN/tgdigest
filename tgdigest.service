@@ -1,0 +1,28 @@
+[Unit]
+Description=TgDigest — дневное саммари Telegram-чатов в MyEdu
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# tgdigest — хозяин хранилища: заметки сразу принадлежат ему, и Syncthing
+# разносит их без возни с правами.
+User=tgdigest
+Group=tgdigest
+WorkingDirectory=/opt/tgdigest
+EnvironmentFile=/opt/tgdigest/tgdigest.env
+ExecStart=/opt/tgdigest/venv/bin/python digest.py
+Environment=PYTHONUNBUFFERED=1
+
+Restart=always
+RestartSec=30
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+# ProtectHome не ставим: и код, и хранилище живут в /home.
+# Писать можно только в свою папку состояния и в хранилище.
+ReadWritePaths=/opt/tgdigest/state /srv/obsidian
+
+[Install]
+WantedBy=multi-user.target
